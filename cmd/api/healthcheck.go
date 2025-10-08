@@ -1,8 +1,18 @@
 package main
 
-import "net/http"
+import (
+	"net/http"
+)
 
-func (a *application) healthcheck(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Healthy"))
-	w.WriteHeader(http.StatusOK)
+func (app *application) healthcheck(w http.ResponseWriter, r *http.Request) {
+	data := map[string]string{
+		"status":      "available",
+		"environment": app.config.env,
+		"version":     version,
+	}
+
+	err := app.writeJson(w, 200, envelope{"data": data}, nil)
+	if err != nil {
+		app.serverErrorResponse(w, r, err)
+	}
 }
